@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Habit Tracker</title>
+
+  <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+  <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+  <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body { background:#f2f4f7; font-family:'Segoe UI'; }
+
+    .header {
+      background:#111 !important;
+      color:white !important;
+    }
+
+    h2 { margin-top:10px; }
+
+    /* Habit Card */
+    .habit {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:white;
+      padding:12px;
+      margin:8px 0;
+      border-radius:12px;
+      box-shadow:0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    .left {
+      display:flex;
+      align-items:center;
+    }
+
+    .circle {
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      border:2px solid #aaa;
+      margin-right:10px;
+      cursor:pointer;
+    }
+
+    .done {
+      background:#22c55e;
+      border:none;
+    }
+
+    .doneText {
+      text-decoration:line-through;
+      color:gray;
+    }
+
+    /* Progress Box */
+    .progressBox {
+      background:white;
+      padding:15px;
+      border-radius:12px;
+      margin-top:10px;
+      box-shadow:0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    .bar {
+      height:8px;
+      background:#ddd;
+      border-radius:10px;
+      margin-top:10px;
+      overflow:hidden;
+    }
+
+    .fill {
+      height:100%;
+      background:#22c55e;
+      width:0%;
+    }
+
+    .addBtn {
+      background:#3b82f6 !important;
+      color:white !important;
+      border-radius:20px !important;
+    }
+
+    input, textarea {
+      margin-top:10px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div data-role="page" id="home">
+
+  <div data-role="header" class="header">
+    <h1>Habit Tracker</h1>
+  </div>
+
+  <div class="ui-content">
+
+    <h2>MY DAILY HABITS</h2>
+
+    <div id="list"></div>
+
+    <div class="progressBox">
+      <h4>Today's Progress</h4>
+      <div id="text"></div>
+
+      <div class="bar">
+        <div id="fill" class="fill"></div>
+      </div>
+    </div>
+
+    <a href="#add" data-role="button" class="addBtn">+ Add New Habit</a>
+
+  </div>
+</div>
+
+<!-- ADD PAGE -->
+<div data-role="page" id="add">
+
+  <div data-role="header" style="background:#3b82f6;color:white;">
+    <h1>Add Habit</h1>
+  </div>
+
+  <div class="ui-content">
+
+    <h2>Create New Habit</h2>
+
+    <input type="text" id="name" placeholder="Habit Name">
+    <textarea placeholder="Description"></textarea>
+
+    <button onclick="add()">Save Habit</button>
+
+    <a href="#home" data-role="button">Back</a>
+
+  </div>
+</div>
+
+<script>
+
+let habits = JSON.parse(localStorage.getItem("h")) || [];
+
+function save(){
+  localStorage.setItem("h", JSON.stringify(habits));
+}
+
+function add(){
+  let name = document.getElementById("name").value;
+  if(!name) return;
+
+  habits.push({name, done:false});
+  save();
+  document.getElementById("name").value="";
+  alert("Added!");
+}
+
+function toggle(i){
+  habits[i].done = !habits[i].done;
+  save();
+  load();
+}
+
+function load(){
+  let list = document.getElementById("list");
+  list.innerHTML="";
+
+  habits.forEach((h,i)=>{
+    list.innerHTML += `
+      <div class="habit">
+        <div class="left">
+          <div class="circle ${h.done?'done':''}" onclick="toggle(${i})"></div>
+          <span class="${h.done?'doneText':''}">${h.name}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  update();
+}
+
+function update(){
+  let total = habits.length;
+  let done = habits.filter(h=>h.done).length;
+  let percent = total ? (done/total)*100 : 0;
+
+  document.getElementById("text").innerText =
+    `${done}/${total} (${Math.round(percent)}% done)`;
+
+  document.getElementById("fill").style.width = percent+"%";
+}
+
+$(document).on("pageshow","#home",load);
+
+</script>
+
+</body>
+</html>
